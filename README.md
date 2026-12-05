@@ -2,6 +2,9 @@
 
 Репозиторий: [github.com/Bibz-cyber/DiagnosticLab-IS](https://github.com/Bibz-cyber/DiagnosticLab-IS)
 
+Автор: **Исайчев Даниил Борисович**, группа **ИБ-52Б**.
+Руководитель: **Марухленко Анатолий Леонидович**.
+
 Учебный проект (курсовая работа): веб-приложение на Python для диагностической
 лаборатории с личным кабинетом пациента, просмотром результатов анализов и
 PDF-протоколами. Основные аспекты информационной безопасности — **контроль
@@ -75,13 +78,16 @@ Linux/macOS: `source .venv/bin/activate` вместо активации PowerSh
 
 | Документ | Содержание |
 |----------|------------|
-| [docs/REPORT.md](docs/REPORT.md) | пояснительная записка: анализ, проектирование, реализация, тестирование |
+| [docs/defense/Isaychev-IB-52B-report.docx](docs/defense/Isaychev-IB-52B-report.docx) | пояснительная записка (Word, 19 страниц, 3 схемы, содержание) |
+| [docs/defense/Isaychev-IB-52B-report.pdf](docs/defense/Isaychev-IB-52B-report.pdf) | PDF-версия записки для просмотра |
+| [docs/defense/Isaychev-IB-52B-presentation.pptx](docs/defense/Isaychev-IB-52B-presentation.pptx) | презентация к защите (12 слайдов, заметки докладчика) |
+| [docs/defense/Isaychev-IB-52B-presentation.pdf](docs/defense/Isaychev-IB-52B-presentation.pdf) | PDF-версия презентации |
+| [docs/defense/figures](docs/defense/figures) | схемы: архитектура, целостность, жизненный цикл ссылки |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ER-диаграмма, компоненты, жизненный цикл запроса, матрица доступа |
 | [docs/SECURITY.md](docs/SECURITY.md) | модель угроз STRIDE, обоснование HMAC и одноразовых ссылок, остаточные риски |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | план и матрица проверок (A–E) |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | фактический прогон: 55 тестов, ruff, CLI, дымовой сервер |
-| [docs/SLIDES.md](docs/SLIDES.md) | содержание 10 слайдов презентации |
-| [docs/SPEECH.md](docs/SPEECH.md) | речь на защиту (6–7 минут) |
+| [docs/SPEECH.md](docs/SPEECH.md) | текст речи на защиту (6–7 минут) |
 
 Зафиксированные версии окружения, на котором проходили проверки, —
 в [requirements-tested.txt](requirements-tested.txt).
@@ -120,12 +126,11 @@ app/
 ├── static/                app.css, app.js, favicon.svg
 └── assets/fonts/          DejaVu Sans (лицензия Bitstream Vera)
 docs/SECURITY.md           модель угроз и обоснование механизмов
-docs/REPORT.md             пояснительная записка
 docs/ARCHITECTURE.md       ER-диаграмма, компоненты, матрица доступа
 docs/TEST_PLAN.md          план тестирования
 docs/VALIDATION.md         результаты фактического прогона
-docs/SLIDES.md             содержание презентации
 docs/SPEECH.md             речь на защиту
+docs/defense/              пояснительная записка и презентация (DOCX/PPTX/PDF)
 START.bat                  установка и запуск в Windows
 tests/                     55 автотестов
 instance/                  БД, PDF, ключ (в git не попадает)
