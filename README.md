@@ -78,11 +78,13 @@ Linux/macOS: `source .venv/bin/activate` вместо активации PowerSh
 
 | Документ | Содержание |
 |----------|------------|
-| [docs/defense/Isaychev-IB-52B-report.docx](docs/defense/Isaychev-IB-52B-report.docx) | пояснительная записка (Word, 19 страниц, 3 схемы, содержание) |
+| [docs/defense/README.md](docs/defense/README.md) | материалы для защиты: состав, вуз, автор, отличия от примера |
+| [docs/defense/Isaychev-IB-52B-report.docx](docs/defense/Isaychev-IB-52B-report.docx) | пояснительная записка (Word, 21 страница, 3 схемы, содержание) |
 | [docs/defense/Isaychev-IB-52B-report.pdf](docs/defense/Isaychev-IB-52B-report.pdf) | PDF-версия записки для просмотра |
 | [docs/defense/Isaychev-IB-52B-presentation.pptx](docs/defense/Isaychev-IB-52B-presentation.pptx) | презентация к защите (12 слайдов, заметки докладчика) |
 | [docs/defense/Isaychev-IB-52B-presentation.pdf](docs/defense/Isaychev-IB-52B-presentation.pdf) | PDF-версия презентации |
 | [docs/defense/figures](docs/defense/figures) | схемы: архитектура, целостность, жизненный цикл ссылки |
+| [docs/screenshots](docs/screenshots) | 11 снимков интерфейса для записки и презентации |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ER-диаграмма, компоненты, жизненный цикл запроса, матрица доступа |
 | [docs/SECURITY.md](docs/SECURITY.md) | модель угроз STRIDE, обоснование HMAC и одноразовых ссылок, остаточные риски |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | план и матрица проверок (A–E) |
@@ -130,7 +132,8 @@ docs/ARCHITECTURE.md       ER-диаграмма, компоненты, матр
 docs/TEST_PLAN.md          план тестирования
 docs/VALIDATION.md         результаты фактического прогона
 docs/SPEECH.md             речь на защиту
-docs/defense/              пояснительная записка и презентация (DOCX/PPTX/PDF)
+docs/defense/              записка, презентация, README и схемы (DOCX/PPTX/PDF)
+docs/screenshots/          11 снимков интерфейса
 START.bat                  установка и запуск в Windows
 tests/                     55 автотестов
 instance/                  БД, PDF, ключ (в git не попадает)
