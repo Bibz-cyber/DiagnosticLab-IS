@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}Новый заказ · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/doctor">← Заказы</a></p>
+<div class="page-head">
+  <div>
+    <h1>Новый заказ</h1>
+    <p class="muted">Выберите пациента и назначенные показатели.</p>
+  </div>
+</div>
+
+{% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+
+<form method="post" action="/doctor/orders/new" class="card" data-submit-once>
+  {{ csrf_field(csrf_token) }}
+  <div class="grid grid-2">
+    <label class="field">
+      <span class="field-label">Пациент</span>
+      <select class="select" name="patient_id" required>
+        <option value="">— выберите пациента —</option>
+        {% for patient in patients %}
+        <option value="{{ patient.id }}">{{ patient.full_name }} ({{ patient.email }})</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span class="field-label">Комментарий к заказу</span>
+      <input class="input" type="text" name="comment" maxlength="2000"
+             placeholder="например, контроль после лечения">
+    </label>
+  </div>
+
+  <h2>Показатели</h2>
+  {% for category, group in tests|groupby("category") %}
+  <div class="mb-1">
+    {% if category %}<h3 class="small muted">{{ category }}</h3>{% endif %}
+    <div class="grid grid-2">
+      {% for test in group %}
+      <label class="checkbox">
+        <input type="checkbox" name="test_ids" value="{{ test.id }}">
+        <span>
+          {{ test.name }}
+          <span class="field-hint">
+            {% if test.ref_text %}{{ test.ref_text }}{% elif test.ref_low is not none and test.ref_high is not none %}норма {{ test.ref_low }}–{{ test.ref_high }}{% endif %}
+            {% if test.unit %} · {{ test.unit }}{% endif %}
+          </span>
+        </span>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="form-actions">
+    <button class="btn" type="submit">Создать заказ</button>
+    <a class="btn btn-secondary" href="/doctor">Отмена</a>
+  </div>
+</form>
+{% endblock %}

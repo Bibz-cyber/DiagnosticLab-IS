@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field, status_badge %}
+{% block title %}Заказ {{ order.public_id }} · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/doctor">← Заказы</a></p>
+
+<div class="page-head">
+  <div>
+    <h1>Заказ {{ order.public_id }}</h1>
+    <p class="muted">
+      Пациент: {{ order.patient.full_name if order.patient else "—" }}
+      · создан {{ order.created_at|dt }}
+      {% if order.released_at %}· выпущен {{ order.released_at|dt }}{% endif %}
+    </p>
+  </div>
+  <div>{{ status_badge(order.status) }}</div>
+</div>
+
+{% if editable %}
+<form method="post" action="/doctor/orders/{{ order.public_id }}/save" data-submit-once>
+  {{ csrf_field(csrf_token) }}
+  <section class="card">
+    <div class="card-header">
+      <h2>Результаты исследований</h2>
+      <span class="small muted">Числовые значения вводятся с точкой или запятой</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Показатель</th>
+            <th>Референс</th>
+            <th>Единицы</th>
+            <th class="col-value">Результат</th>
+            <th>Оценка</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items %}
+          <tr>
+            <td>{{ item.name }}<div class="field-hint mono">{{ item.code }}</div></td>
+            <td>{{ item.reference_display }}</td>
+            <td>{{ item.unit or "—" }}</td>
+            <td>
+              <input class="input" type="text" name="value_{{ item.id }}"
+                     value="{{ item.value_input }}" maxlength="64" inputmode="decimal"
+                     aria-label="Результат: {{ item.name }}">
+            </td>
+            <td><span class="{{ item.flag|flag_css }}">{{ item.flag|flag }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <label class="field mt-1">
+      <span class="field-label">Заключение (обязательно при выпуске)</span>
+      <textarea class="textarea" name="conclusion" maxlength="4000"
+                placeholder="Интерпретация результатов, рекомендации">{{ order.conclusion }}</textarea>
+    </label>
+    <label class="field">
+      <span class="field-label">Комментарий врача</span>
+      <textarea class="textarea" name="comment" maxlength="2000">{{ order.doctor_comment }}</textarea>
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="submit"
+              formaction="/doctor/orders/{{ order.public_id }}/save">Сохранить черновик</button>
+      <button class="btn" type="submit"
+              formaction="/doctor/orders/{{ order.public_id }}/release">Утвердить и сформировать PDF</button>
+    </div>
+    <p class="small muted mt-half">
+      После выпуска протокол блокируется: изменить показатели или заключение
+      будет нельзя. PDF получит SHA-256 и HMAC-подпись.
+    </p>
+  </section>
+</form>
+{% else %}
+<section class="card">
+  <div class="card-header">
+    <h2>Результаты исследований</h2>
+    <span class="muted small">Протокол выпущен {{ order.released_at|dt }}</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Показатель</th>
+          <th>Результат</th>
+          <th>Единицы</th>
+          <th>Референс</th>
+          <th>Оценка</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items %}
+        <tr>
+          <td>{{ item.name }}</td>
+          <td><strong>{{ item.value_display }}</strong></td>
+          <td>{{ item.unit or "—" }}</td>
+          <td>{{ item.reference_display }}</td>
+          <td><span class="{{ item.flag|flag_css }}">{{ item.flag|flag }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <h3 class="mt-1">Заключение</h3>
+  <p>{{ order.conclusion }}</p>
+  {% if order.doctor_comment %}<p class="small muted">Комментарий: {{ order.doctor_comment }}</p>{% endif %}
+</section>
+
+{% if report %}
+<section class="card">
+  <div class="card-header">
+    <h2>PDF-протокол</h2>
+    <span class="badge badge-info">контроль целостности</span>
+  </div>
+
+  <div class="integrity-panel {{ 'integrity-ok' if integrity and integrity.ok else 'integrity-fail' }}">
+    <strong>
+      {% if integrity and integrity.ok %}Целостность подтверждена{% else %}Целостность нарушена{% endif %}
+    </strong>
+    <span class="small">{{ integrity.message if integrity else "" }}</span>
+    <span class="integrity-meta mono">SHA-256: {{ report.sha256 }}</span>
+    <span class="integrity-meta">
+      HMAC-подпись: <span class="mono">{{ report.hmac_signature }}</span><br>
+      Размер: {{ report.size_bytes }} байт · документ: <span class="mono">{{ report.id }}</span><br>
+      Код подлинности: <strong>{{ report.verification_code }}</strong>
+    </span>
+  </div>
+
+  <div class="btn-row mt-1">
+    <form method="post" action="/reports/{{ order.public_id }}/link" data-submit-once>
+      {{ csrf_field(csrf_token) }}
+      <button class="btn" type="submit">Одноразовая ссылка на PDF</button>
+    </form>
+    <a class="btn btn-secondary" href="/cabinet/orders/{{ order.public_id }}">Открыть карточку результата</a>
+  </div>
+</section>
+{% else %}
+<section class="card">
+  <p class="muted">PDF-протокол ещё не сформирован.</p>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

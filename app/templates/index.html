@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Главная · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Результаты анализов — в защищённом личном кабинете</h1>
+    <p class="lead">
+      Лаборатория принимает заказы, врач вносит результаты, а пациент получает
+      PDF-протокол в личном кабинете. Каждый документ защищён контрольной суммой
+      и подписью, а скачивание выполняется по одноразовой ссылке.
+    </p>
+    <div class="btn-row">
+      <a class="btn" href="/auth/login">Войти в кабинет</a>
+      <a class="btn btn-secondary" href="/auth/register">Зарегистрироваться</a>
+      <a class="btn btn-secondary" href="/verify">Проверить PDF-документ</a>
+    </div>
+  </div>
+  <aside class="hero-panel">
+    <h2>Информационная безопасность</h2>
+    <ul>
+      <li>Пароли хранятся как PBKDF2-HMAC-SHA256 с индивидуальной солью</li>
+      <li>Роли и проверка владельца данных на каждом запросе</li>
+      <li>Защита от CSRF, XSS и кликджекинга</li>
+      <li>SHA-256 + HMAC-подпись каждого PDF-отчёта</li>
+      <li>Одноразовые ссылки на скачивание с ограничением по времени</li>
+      <li>Журнал аудита событий безопасности</li>
+    </ul>
+  </aside>
+</section>
+
+<div class="grid grid-3">
+  <section class="card">
+    <h3>Личный кабинет</h3>
+    <p class="muted small">
+      Пациент видит только свои выпущенные протоколы: дату, показатели,
+      референсные интервалы и заключение врача.
+    </p>
+  </section>
+  <section class="card">
+    <h3>PDF-протоколы</h3>
+    <p class="muted small">
+      Протокол формируется автоматически с кириллическим шрифтом, номером
+      документа и кодом подлинности в колонтитуле.
+    </p>
+  </section>
+  <section class="card">
+    <h3>Контроль целостности</h3>
+    <p class="muted small">
+      Хеш файла подписывается ключом, который хранится вне базы данных.
+      Подмена файла или записи в БД обнаруживается при проверке.
+    </p>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Демонстрационные учётные записи</h2>
+    <span class="badge badge-info">учебный стенд</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>Роль</th><th>E-mail</th><th>Пароль</th><th>Что доступно</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Пациент</td>
+          <td class="mono">ivanov@example.com</td>
+          <td class="mono">Patient#2026</td>
+          <td>Личный кабинет, результаты, скачивание PDF</td>
+        </tr>
+        <tr>
+          <td>Врач</td>
+          <td class="mono">doctor@lab.example</td>
+          <td class="mono">Doctor#2026</td>
+          <td>Заказы, ввод результатов, выпуск протоколов</td>
+        </tr>
+        <tr>
+          <td>Администратор</td>
+          <td class="mono">admin@lab.example</td>
+          <td class="mono">Admin#2026</td>
+          <td>Пользователи, аудит, проверка целостности</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="demo-note">
+    Учётные записи создаются командой <code>python -m app.cli seed</code>.
+    Пароли в открытом виде в базе не хранятся.
+  </p>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% macro csrf_field(token) -%}
+<input type="hidden" name="csrf_token" value="{{ token }}">
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+{% set labels = {"released": "выпущен", "draft": "черновик", "cancelled": "отменён"} %}
+{% set value = status.value if status.value is defined else status %}
+<span class="badge badge-{{ value }}">{{ labels.get(value, value) }}</span>
+{%- endmacro %}
+
+{% macro severity_badge(severity) -%}
+{% set value = severity.value if severity.value is defined else severity %}
+<span class="severity severity-{{ value }}">{{ value|severity }}</span>
+{%- endmacro %}

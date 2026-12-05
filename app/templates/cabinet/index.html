@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Мои результаты · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Мои результаты</h1>
+    <p class="muted">{{ user.full_name }} · выпущенных протоколов: {{ total }}</p>
+  </div>
+  <a class="btn btn-secondary" href="/verify">Проверить документ</a>
+</div>
+
+{% if orders %}
+<section class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Заказ</th>
+          <th>Дата выпуска</th>
+          <th>Показателей</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td class="mono">{{ order.public_id }}</td>
+          <td>{{ order.released_at|dt }}</td>
+          <td>{{ order.items|length }}</td>
+          <td>{{ status_badge(order.status) }}</td>
+          <td><a href="/cabinet/orders/{{ order.public_id }}">Открыть →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="card empty">
+  <h2>Пока нет готовых результатов</h2>
+  <p>Когда врач выпустит протокол, он появится здесь. Если вы ожидаете результат,
+     уточните статус заказа в лаборатории по телефону {{ lab.lab_phone }}.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}Проверка документа · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Проверка подлинности документа</h1>
+    <p class="muted">
+      Введите номер документа и код подлинности из нижнего колонтитула PDF-файла.
+    </p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    <h2>Данные документа</h2>
+    <form method="post" action="/verify" class="stacked" data-submit-once>
+      {{ csrf_field(csrf_token) }}
+      <label class="field">
+        <span class="field-label">Номер документа</span>
+        <input class="input mono" type="text" name="document_id" value="{{ document_id }}"
+               maxlength="32" autocomplete="off" spellcheck="false" required
+               placeholder="например, 4f1c2ab9e7d84c1fa03b5e6d7c8a9b10">
+        <span class="field-hint">32 шестнадцатеричных символа в колонтитуле после слова «Документ».</span>
+      </label>
+      <label class="field">
+        <span class="field-label">Код подлинности</span>
+        <input class="input mono" type="text" name="code" value="{{ code }}"
+               maxlength="20" autocomplete="off" spellcheck="false" required
+               placeholder="XXXX-XXXX-XXXXX">
+        <span class="field-hint">Формат: 4-4-5 символов, например ABCD-EFGH-JKLMN.</span>
+      </label>
+      <div class="form-actions">
+        <button class="btn" type="submit">Проверить</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Как это работает</h2>
+    <p class="small muted">
+      Код подлинности — это усечённый HMAC-SHA256 от номера документа и времени
+      выпуска. Он вычисляется секретным ключом лаборатории, который не хранится
+      в базе данных, поэтому подделать код без ключа невозможно.
+    </p>
+    <ul class="feature-list small">
+      <li>Проверка не раскрывает персональные данные пациента</li>
+      <li>Все попытки проверки фиксируются в журнале аудита</li>
+      <li>Частота запросов ограничена</li>
+    </ul>
+  </section>
+</div>
+
+{% if result %}
+  {% if result == "ok" %}
+  <section class="verify-result ok">
+    <h2>Документ подлинный</h2>
+    <p class="small">Код совпадает с учётными данными лаборатории.</p>
+    <dl class="kv">
+      <dt>Номер заказа</dt><dd>{{ report.order.public_id if report.order else "—" }}</dd>
+      <dt>Дата выпуска</dt><dd>{{ report.created_at|dt }}</dd>
+      <dt>Лаборатория</dt><dd>{{ lab.lab_name }}</dd>
+      <dt>Размер файла</dt><dd>{{ report.size_bytes }} байт</dd>
+    </dl>
+  </section>
+  {% else %}
+  <section class="verify-result fail">
+    <h2>Проверка не пройдена</h2>
+    <p class="small">
+      Документ с такими данными не найден либо код подлинности не совпадает.
+      Проверьте номер и код; если документ получен от лаборатории, обратитесь
+      в её службу поддержки.
+    </p>
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

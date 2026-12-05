@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Заказы · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Заказы на исследование</h1>
+    <p class="muted">Рабочее место врача: ввод результатов и выпуск протоколов.</p>
+  </div>
+  <a class="btn" href="/doctor/orders/new">Новый заказ</a>
+</div>
+
+<div class="grid grid-3">
+  <div class="stat">
+    <div class="stat-value">{{ total }}</div>
+    <div class="stat-label">всего заказов</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">{{ counts.get("draft", 0) }}</div>
+    <div class="stat-label">черновиков</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">{{ counts.get("released", 0) }}</div>
+    <div class="stat-label">выпущено протоколов</div>
+  </div>
+</div>
+
+{% if orders %}
+<section class="card mt-1">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Заказ</th>
+          <th>Пациент</th>
+          <th>Создан</th>
+          <th>Показателей</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td class="mono">{{ order.public_id }}</td>
+          <td>{{ order.patient.full_name }}</td>
+          <td>{{ order.created_at|dt }}</td>
+          <td>{{ order.items|length }}</td>
+          <td>{{ status_badge(order.status) }}</td>
+          <td><a href="/doctor/orders/{{ order.public_id }}">Открыть →</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="card empty mt-1">
+  <h2>Заказов пока нет</h2>
+  <p>Создайте первый заказ и внесите результаты исследований.</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field, status_badge %}
+{% block title %}Результаты {{ order.public_id }} · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<p class="small"><a href="/cabinet">← Мои результаты</a></p>
+
+<div class="page-head">
+  <div>
+    <h1>Протокол {{ order.public_id }}</h1>
+    <p class="muted">
+      Врач: {{ order.doctor.full_name if order.doctor else "—" }}
+      · выпущен {{ order.released_at|dt }}
+    </p>
+  </div>
+  <div>{{ status_badge(order.status) }}</div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Показатели</h2>
+    <span class="muted small">Референсные интервалы указаны для взрослых</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>№</th>
+          <th>Показатель</th>
+          <th>Результат</th>
+          <th>Единицы</th>
+          <th>Референсный интервал</th>
+          <th>Оценка</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ item.name }}</td>
+          <td><strong>{{ item.value_display }}</strong></td>
+          <td>{{ item.unit or "—" }}</td>
+          <td>{{ item.reference_display }}</td>
+          <td><span class="{{ item.flag|flag_css }}">{{ item.flag|flag }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Заключение врача</h2>
+  <p>{{ order.conclusion }}</p>
+  {% if order.doctor_comment %}
+  <p class="small muted">Комментарий: {{ order.doctor_comment }}</p>
+  {% endif %}
+</section>
+
+{% if report %}
+<section class="card">
+  <div class="card-header">
+    <h2>PDF-протокол и контроль целостности</h2>
+    <span class="badge badge-info">SHA-256 + HMAC</span>
+  </div>
+
+  <div class="integrity-panel {{ 'integrity-ok' if integrity and integrity.ok else 'integrity-fail' }}">
+    <strong>
+      {% if integrity and integrity.ok %}Целостность подтверждена{% else %}Целостность нарушена{% endif %}
+    </strong>
+    <span class="small">
+      {% if integrity %}{{ integrity.message }}{% endif %}
+      Проверено: {{ report.last_checked_at|dt }}.
+    </span>
+    <span class="integrity-meta mono">SHA-256: {{ report.sha256 }}</span>
+    <span class="integrity-meta">
+      Размер: {{ report.size_bytes }} байт · код подлинности: {{ report.verification_code }}
+    </span>
+  </div>
+
+  <div class="btn-row mt-1">
+    <form method="post" action="/reports/{{ order.public_id }}/link" data-submit-once>
+      {{ csrf_field(csrf_token) }}
+      <button class="btn" type="submit">Скачать PDF по одноразовой ссылке</button>
+    </form>
+    <form method="post" action="/cabinet/orders/{{ order.public_id }}/check">
+      {{ csrf_field(csrf_token) }}
+      <button class="btn btn-secondary" type="submit">Проверить целостность</button>
+    </form>
+  </div>
+
+  <p class="small muted mt-1">
+    Ссылка действует {{ settings.download_token_ttl_seconds // 60 }} минут,
+    срабатывает один раз и привязана к вашей сессии. Файл проверяется по
+    контрольной сумме в момент скачивания — изменённый документ скачать нельзя.
+  </p>
+</section>
+{% else %}
+<section class="card">
+  <h2>PDF-протокол</h2>
+  <p class="muted">Протокол ещё не сформирован.</p>
+</section>
+{% endif %}
+{% endblock %}

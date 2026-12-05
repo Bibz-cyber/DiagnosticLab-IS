@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Одноразовая ссылка · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Одноразовая ссылка готова</h1>
+    <p class="muted">Заказ {{ flash.payload.order_public_id if flash and flash.payload else "—" }}</p>
+  </div>
+</div>
+
+{% if flash and flash.payload and flash.payload.url %}
+<section class="card">
+  <div class="integrity-panel integrity-ok">
+    <strong>Ссылка действует до {{ flash.payload.expires_at_display }}</strong>
+    <span class="small">
+      Осталось: <span class="link-timer" data-expires="{{ flash.payload.expires_at }}">--:--</span>.
+      Ссылка одноразовая: после первого скачивания она перестаёт работать.
+    </span>
+  </div>
+
+  <div class="link-box">
+    <input class="input" type="text" readonly value="{{ request.base_url }}{{ flash.payload.url[1:] }}"
+           aria-label="Одноразовая ссылка" data-link-field>
+    <button class="btn btn-secondary" type="button"
+            data-copy="{{ request.base_url }}{{ flash.payload.url[1:] }}">Скопировать</button>
+  </div>
+
+  <div class="btn-row">
+    <a class="btn" href="{{ flash.payload.url }}" data-link-cta>Скачать PDF сейчас</a>
+    <a class="btn btn-secondary" href="/cabinet">Вернуться в кабинет</a>
+  </div>
+
+  <p class="small muted mt-1">
+    Не пересылайте ссылку третьим лицам: она привязана к вашей сессии и
+    действует {{ flash.payload.ttl_minutes }} мин. Если ссылка истекла,
+    запросите новую в карточке результата.
+  </p>
+</section>
+
+<section class="card">
+  <h2>Что произойдёт при скачивании</h2>
+  <ul class="feature-list small">
+    <li>Токен ссылки будет погашен атомарно — повторное скачивание невозможно</li>
+    <li>Сервер пересчитает SHA-256 файла и сверит его с подписанным значением</li>
+    <li>При расхождении файл не будет отдан, а инцидент попадёт в журнал аудита</li>
+    <li>Каждое скачивание фиксируется с IP-адресом и временем</li>
+  </ul>
+</section>
+{% else %}
+<section class="card">
+  <p>Активная ссылка не найдена. Запросите новую в карточке результата.</p>
+  <a class="btn" href="/cabinet">В личный кабинет</a>
+</section>
+{% endif %}
+{% endblock %}

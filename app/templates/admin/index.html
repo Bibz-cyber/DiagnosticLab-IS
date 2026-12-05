@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field, severity_badge %}
+{% block title %}Администрирование · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Администрирование</h1>
+    <p class="muted">Пользователи, сводка и последние события безопасности.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-secondary" href="/admin/audit">Журнал аудита</a>
+    <a class="btn btn-secondary" href="/admin/integrity">Целостность PDF</a>
+  </div>
+</div>
+
+<div class="grid grid-3">
+  <div class="stat"><div class="stat-value">{{ counts.total }}</div><div class="stat-label">пользователей</div></div>
+  <div class="stat"><div class="stat-value">{{ counts.patient }}</div><div class="stat-label">пациентов</div></div>
+  <div class="stat"><div class="stat-value">{{ counts.doctor }}</div><div class="stat-label">врачей</div></div>
+  <div class="stat"><div class="stat-value">{{ counts.orders }}</div><div class="stat-label">заказов</div></div>
+  <div class="stat"><div class="stat-value">{{ counts.reports }}</div><div class="stat-label">PDF-отчётов</div></div>
+  <div class="stat"><div class="stat-value">{{ counts.critical }}</div><div class="stat-label">критических событий</div></div>
+</div>
+
+<section class="card mt-1">
+  <div class="card-header">
+    <h2>Пользователи</h2>
+    <span class="small muted">Блокировка отзывает сессии и неиспользованные ссылки</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Пользователь</th>
+          <th>E-mail</th>
+          <th>Роль</th>
+          <th>Последний вход</th>
+          <th>Статус</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in users %}
+        <tr>
+          <td>{{ item.full_name }}</td>
+          <td class="mono">{{ item.email }}</td>
+          <td>{{ item.role|role }}</td>
+          <td>{{ item.last_login_at|dt }}</td>
+          <td>
+            {% if item.is_active %}
+            <span class="badge badge-ok">активен</span>
+            {% else %}
+            <span class="badge badge-fail">заблокирован</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if item.id != user.id %}
+            <form method="post" action="/admin/users/{{ item.id }}/toggle" class="inline-form"
+                  data-confirm="{{ 'Заблокировать пользователя ' ~ item.email ~ '?' if item.is_active else 'Разблокировать пользователя ' ~ item.email ~ '?' }}">
+              {{ csrf_field(csrf_token) }}
+              <button class="btn btn-sm {{ 'btn-danger' if item.is_active else 'btn-secondary' }}" type="submit">
+                {{ "Заблокировать" if item.is_active else "Разблокировать" }}
+              </button>
+            </form>
+            {% else %}
+            <span class="small muted">это вы</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Последние события</h2>
+    <a class="small" href="/admin/audit">Все события →</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>Время</th><th>Уровень</th><th>Событие</th><th>Субъект</th><th>IP</th></tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>{{ event.created_at|dt("%d.%m %H:%M:%S") }}</td>
+          <td>{{ severity_badge(event.severity) }}</td>
+          <td class="mono">{{ event.action }}</td>
+          <td>{{ event.actor_email or "—" }}</td>
+          <td class="mono">{{ event.ip or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}{{ lab.lab_name }}{% endblock %}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Перейти к содержимому</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">
+      <span class="brand-mark" aria-hidden="true">+</span>
+      <span class="brand-text">
+        {{ lab.lab_name }}
+        <small>защищённая информационная система</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Основная навигация">
+      {% if user %}
+        {% if user.role.value == "patient" %}
+          <a href="/cabinet" class="{{ 'active' if current_path.startswith('/cabinet') else '' }}">Мои результаты</a>
+        {% elif user.role.value == "doctor" %}
+          <a href="/doctor" class="{{ 'active' if current_path == '/doctor' else '' }}">Заказы</a>
+          <a href="/doctor/orders/new" class="{{ 'active' if current_path == '/doctor/orders/new' else '' }}">Новый заказ</a>
+        {% elif user.role.value == "admin" %}
+          <a href="/admin" class="{{ 'active' if current_path == '/admin' else '' }}">Пользователи</a>
+          <a href="/admin/audit" class="{{ 'active' if current_path.startswith('/admin/audit') else '' }}">Аудит</a>
+          <a href="/admin/integrity" class="{{ 'active' if current_path.startswith('/admin/integrity') else '' }}">Целостность</a>
+        {% endif %}
+        <a href="/verify" class="{{ 'active' if current_path == '/verify' else '' }}">Проверить документ</a>
+        <span class="user-chip" title="{{ user.email }}">{{ user.full_name }} · {{ user.role|role }}</span>
+        <form method="post" action="/auth/logout" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="link-button">Выйти</button>
+        </form>
+      {% else %}
+        <a href="/verify" class="{{ 'active' if current_path == '/verify' else '' }}">Проверить документ</a>
+        <a href="/auth/login">Войти</a>
+        <a class="btn btn-sm" href="/auth/register">Регистрация</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container">
+  {% include "_flash.html" %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>{{ lab.lab_name }} · {{ lab.lab_address }} · {{ lab.lab_phone }}</span>
+    <span>
+      <a href="/security">Меры безопасности</a> ·
+      <a href="/verify">Проверка подлинности PDF</a>
+    </span>
+  </div>
+</footer>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>

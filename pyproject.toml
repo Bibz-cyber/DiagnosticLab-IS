@@ -1,0 +1,14 @@
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["instance", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+  "B008",  # Depends() в аргументах по умолчанию — идиома FastAPI
+  "UP042",  # (str, Enum) — осознанный выбор: значения хранятся строками
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]

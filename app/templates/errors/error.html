@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<section class="error-page card">
+  <p class="error-code" aria-hidden="true">{{ error_code }}</p>
+  <h1>{{ page_title }}</h1>
+  <p class="muted">{{ error_message }}</p>
+  <div class="error-actions">
+    <a class="btn" href="{{ '/cabinet' if user and user.role.value == 'patient' else ('/doctor' if user and user.role.value == 'doctor' else ('/admin' if user and user.role.value == 'admin' else '/')) }}">На главную</a>
+    {% if not user %}
+    <a class="btn btn-secondary" href="/auth/login">Войти</a>
+    {% endif %}
+    <a class="btn btn-secondary" href="/security">Меры безопасности</a>
+  </div>
+</section>
+{% endblock %}

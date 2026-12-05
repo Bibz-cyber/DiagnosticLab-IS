@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}Регистрация · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Регистрация пациента</h1>
+    <p class="muted">Доступ к личному кабинету и результатам анализов.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card">
+    {% if errors %}
+    <div class="flash flash-error" role="alert">
+      <ul class="small">
+        {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <form method="post" action="/auth/register" class="stacked" data-submit-once>
+      {{ csrf_field(csrf_token) }}
+      <label class="field">
+        <span class="field-label">ФИО</span>
+        <input class="input" type="text" name="full_name" value="{{ values.get('full_name', '') }}"
+               required minlength="2" maxlength="120" autocomplete="name">
+      </label>
+      <label class="field">
+        <span class="field-label">Электронная почта</span>
+        <input class="input" type="email" name="email" value="{{ values.get('email', '') }}"
+               required maxlength="255" autocomplete="email">
+      </label>
+      <div class="grid grid-2">
+        <label class="field">
+          <span class="field-label">Пароль</span>
+          <input class="input" type="password" name="password" required minlength="10"
+                 maxlength="128" autocomplete="new-password">
+          <span class="field-hint">Не менее 10 символов, заглавные и строчные буквы, цифра.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Повторите пароль</span>
+          <input class="input" type="password" name="password_confirm" required minlength="10"
+                 maxlength="128" autocomplete="new-password">
+        </label>
+      </div>
+      <div class="grid grid-2">
+        <label class="field">
+          <span class="field-label">Дата рождения</span>
+          <input class="input" type="date" name="birth_date" value="{{ values.get('birth_date', '') }}">
+        </label>
+        <label class="field">
+          <span class="field-label">Пол</span>
+          <select class="select" name="sex">
+            <option value="">не указан</option>
+            <option value="m" {{ 'selected' if values.get('sex') == 'm' else '' }}>мужской</option>
+            <option value="f" {{ 'selected' if values.get('sex') == 'f' else '' }}>женский</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid grid-2">
+        <label class="field">
+          <span class="field-label">Номер полиса (необязательно)</span>
+          <input class="input" type="text" name="policy_number" value="{{ values.get('policy_number', '') }}"
+                 maxlength="32" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span class="field-label">Телефон (необязательно)</span>
+          <input class="input" type="tel" name="phone" value="{{ values.get('phone', '') }}"
+                 maxlength="32" autocomplete="tel">
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn" type="submit">Зарегистрироваться</button>
+        <a class="btn btn-secondary" href="/auth/login">У меня есть аккаунт</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Что вы получите</h2>
+    <ul class="feature-list small">
+      <li>Личный кабинет с историей исследований</li>
+      <li>Просмотр показателей и референсных интервалов</li>
+      <li>PDF-протокол с кодом подлинности</li>
+      <li>Одноразовые ссылки на скачивание сроком 10 минут</li>
+      <li>Уведомление, если файл отчёта был изменён</li>
+    </ul>
+    <p class="demo-note">
+      Регистрация создаёт учётную запись пациента. Учётные записи врачей и
+      администраторов создаются администратором лаборатории.
+    </p>
+  </section>
+</div>
+{% endblock %}

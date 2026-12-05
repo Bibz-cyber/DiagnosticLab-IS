@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import severity_badge %}
+{% block title %}Журнал аудита · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Журнал аудита</h1>
+    <p class="muted">Всего событий: {{ total }} · страница {{ page }} из {{ pages }}</p>
+  </div>
+  <a class="btn btn-secondary" href="/admin">К администрированию</a>
+</div>
+
+<form method="get" action="/admin/audit" class="inline-filters">
+  <label class="field">
+    <span class="field-label">Уровень важности</span>
+    <select class="select" name="severity">
+      <option value="">все уровни</option>
+      {% for level in severities %}
+      <option value="{{ level.value }}" {{ 'selected' if severity == level else '' }}>{{ level.value|severity }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn btn-secondary" type="submit">Показать</button>
+</form>
+
+<section class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Время</th>
+          <th>Уровень</th>
+          <th>Событие</th>
+          <th>Субъект</th>
+          <th>IP</th>
+          <th>Объект</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>{{ event.created_at|dt("%d.%m.%Y %H:%M:%S") }}</td>
+          <td>{{ severity_badge(event.severity) }}</td>
+          <td>
+            <span class="mono">{{ event.action }}</span>
+            {% if event.details %}
+            <details><summary>детали</summary><pre class="mono small">{{ event.details }}</pre></details>
+            {% endif %}
+          </td>
+          <td>{{ event.actor_email or "—" }}</td>
+          <td class="mono">{{ event.ip or "—" }}</td>
+          <td class="mono">{{ event.object_type or "" }}{% if event.object_id %}: {{ event.object_id }}{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Событий нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <div>
+      {% if page > 1 %}
+      <a href="/admin/audit?page={{ page - 1 }}{% if severity %}&severity={{ severity.value }}{% endif %}">← Новее</a>
+      {% endif %}
+    </div>
+    <div>страница {{ page }} из {{ pages }}</div>
+    <div>
+      {% if page < pages %}
+      <a href="/admin/audit?page={{ page + 1 }}{% if severity %}&severity={{ severity.value }}{% endif %}">Старее →</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

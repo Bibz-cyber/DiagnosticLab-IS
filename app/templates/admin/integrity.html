@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}Целостность PDF · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Контроль целостности PDF</h1>
+    <p class="muted">
+      Проверено документов: {{ total }} · нарушений: {{ failed }}
+    </p>
+  </div>
+  <form method="post" action="/admin/integrity/run" data-submit-once>
+    {{ csrf_field(csrf_token) }}
+    <button class="btn" type="submit">Проверить все документы</button>
+  </form>
+</div>
+
+<section class="card">
+  <p class="small muted">
+    Для каждого файла пересчитывается SHA-256 и проверяется HMAC-подпись
+    сохранённого хеша. Нарушение означает, что файл или запись в базе были
+    изменены вне системы; такое событие фиксируется как критическое.
+  </p>
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Документ</th>
+          <th>Заказ</th>
+          <th>Выпущен</th>
+          <th>Размер</th>
+          <th>Состояние</th>
+          <th>Проверен</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report, result in checks %}
+        <tr>
+          <td class="mono">{{ report.id[:12] }}…</td>
+          <td class="mono">{{ report.order.public_id if report.order else "—" }}</td>
+          <td>{{ report.created_at|dt }}</td>
+          <td>{{ report.size_bytes }} Б</td>
+          <td>
+            <span class="badge {{ 'badge-ok' if result.ok else 'badge-fail' }}">
+              {{ "целостен" if result.ok else "нарушение" }}
+            </span>
+            {% if not result.ok %}
+            <div class="small">{{ result.message }}</div>
+            {% endif %}
+          </td>
+          <td>{{ report.last_checked_at|dt }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="muted">Отчётов пока нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

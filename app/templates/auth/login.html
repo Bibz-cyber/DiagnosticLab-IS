@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf_field %}
+{% block title %}Вход · {{ lab.lab_name }}{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+  <section class="card">
+    <h1>Вход в систему</h1>
+    <p class="muted small">Личный кабинет пациента и рабочее место врача.</p>
+
+    {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+    {% if notice %}<div class="flash flash-info" role="status">{{ notice }}</div>{% endif %}
+
+    <form method="post" action="/auth/login" class="stacked" data-submit-once>
+      {{ csrf_field(csrf_token) }}
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <label class="field">
+        <span class="field-label">Электронная почта</span>
+        <input class="input" type="email" name="email" value="{{ email }}"
+               autocomplete="username" required maxlength="255" autofocus>
+      </label>
+      <label class="field">
+        <span class="field-label">Пароль</span>
+        <input class="input" type="password" name="password" autocomplete="current-password"
+               required maxlength="128">
+      </label>
+      <div class="form-actions">
+        <button class="btn" type="submit">Войти</button>
+        <a class="btn btn-secondary" href="/auth/register">Создать аккаунт</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Защита учётной записи</h2>
+    <ul class="feature-list small">
+      <li>Пароль передаётся только по защищённому соединению (в production — HTTPS)</li>
+      <li>После 5 неудачных попыток вход временно блокируется</li>
+      <li>Идентификатор сессии меняется при каждом входе</li>
+      <li>Все попытки входа фиксируются в журнале аудита</li>
+    </ul>
+    <p class="demo-note">
+      Демо-пациент: <code>ivanov@example.com</code> / <code>Patient#2026</code>
+    </p>
+  </section>
+</div>
+{% endblock %}

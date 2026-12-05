@@ -1,0 +1,10 @@
+{% if flash and flash.kind != "download_link" %}
+<div class="flash flash-{{ flash.kind }}" role="status">
+  <div>
+    <p>{{ flash.message }}</p>
+    {% if flash.payload and flash.payload.url %}
+    <p class="small"><a href="{{ flash.payload.url }}">Перейти по ссылке</a></p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
