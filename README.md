@@ -84,7 +84,7 @@ Linux/macOS: `source .venv/bin/activate` вместо активации PowerSh
 | [docs/defense/Isaychev-IB-52B-presentation.pptx](docs/defense/Isaychev-IB-52B-presentation.pptx) | презентация к защите (12 слайдов, заметки докладчика) |
 | [docs/defense/Isaychev-IB-52B-presentation.pdf](docs/defense/Isaychev-IB-52B-presentation.pdf) | PDF-версия презентации |
 | [docs/defense/figures](docs/defense/figures) | схемы: архитектура, целостность, жизненный цикл ссылки |
-| [docs/screenshots](docs/screenshots) | 11 снимков интерфейса для записки и презентации |
+| [docs/screenshots](docs/screenshots) | 11 снимков интерфейса для презентации и папки материалов |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | ER-диаграмма, компоненты, жизненный цикл запроса, матрица доступа |
 | [docs/SECURITY.md](docs/SECURITY.md) | модель угроз STRIDE, обоснование HMAC и одноразовых ссылок, остаточные риски |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | план и матрица проверок (A–E) |
