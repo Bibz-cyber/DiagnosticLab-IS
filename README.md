@@ -79,7 +79,7 @@ Linux/macOS: `source .venv/bin/activate` вместо активации PowerSh
 | Документ | Содержание |
 |----------|------------|
 | [docs/defense/README.md](docs/defense/README.md) | материалы для защиты: состав, вуз, автор, отличия от примера |
-| [docs/defense/Isaychev-IB-52B-report.docx](docs/defense/Isaychev-IB-52B-report.docx) | пояснительная записка (Word, 53 страницы, 10 рисунков, 29 таблиц, 4 приложения) |
+| [docs/defense/Isaychev-IB-52B-report.docx](docs/defense/Isaychev-IB-52B-report.docx) | пояснительная записка (Word, 58 страниц, 10 рисунков, 29 таблиц, 19 листингов, 4 приложения) |
 | [docs/defense/Isaychev-IB-52B-report.pdf](docs/defense/Isaychev-IB-52B-report.pdf) | PDF-версия записки для просмотра |
 | [docs/defense/Isaychev-IB-52B-presentation.pptx](docs/defense/Isaychev-IB-52B-presentation.pptx) | презентация к защите (12 слайдов, заметки докладчика) |
 | [docs/defense/Isaychev-IB-52B-presentation.pdf](docs/defense/Isaychev-IB-52B-presentation.pdf) | PDF-версия презентации |
